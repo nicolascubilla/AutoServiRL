@@ -8,6 +8,9 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once 'config/database.php';
 require_once 'app/controllers/ProductoController.php';
+require_once 'app/controllers/CajaController.php';
+require_once 'app/controllers/VentaController.php';
+require_once 'app/controllers/TicketController.php';
 
 $page = $_GET['page'] ?? 'dashboard';
 
@@ -29,6 +32,57 @@ switch ($page) {
     case 'productos_estado':
     $controller = new ProductoController($pdo);
     $controller->cambiarEstado($_POST['pro_cod']);
+    break;
+
+     case 'caja':
+    $controller = new CajaController($pdo);
+
+    $cajaData = $controller->index();
+
+    $cajaActual = $cajaData['cajaActual'];
+    $resumenCaja = $cajaData['resumenCaja'];
+
+    break;
+
+    case 'caja_abrir':
+        $controller = new CajaController($pdo);
+        $controller->abrir($_POST);
+        break;
+
+    case 'caja_cerrar':
+        $controller = new CajaController($pdo);
+        $controller->cerrar($_POST);
+        break;
+
+    case 'ventas':
+    $controller = new VentaController($pdo);
+    $ventaData = $controller->index();
+    break;
+
+    case 'producto_buscar_barra':
+    $controller = new VentaController($pdo);
+    $controller->buscarPorCodigoBarra(
+        $_GET['codigo_barra'] ?? ''
+    );
+    break;
+
+    case 'venta_guardar':
+    $controller = new VentaController($pdo);
+    $controller->guardar();
+    break;
+
+    case 'ticket':
+
+    $controller = new TicketController($pdo);
+
+    $datosTicket = $controller->mostrar(
+        $_GET['venta_id'] ?? null
+    );
+
+    $venta = $datosTicket['venta'];
+
+    $detalle = $datosTicket['detalle'];
+
     break;
  }
 

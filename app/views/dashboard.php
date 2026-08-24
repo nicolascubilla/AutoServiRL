@@ -14,7 +14,7 @@
                 <a href="index.php?page=productos" class="btn btn-primary">
                     <i class="fas fa-box"></i> Productos
                 </a>
-                <a href="index.php?page=cajas" class="btn btn-warning text-dark">
+                <a href="index.php?page=caja" class="btn btn-warning text-dark">
                     <i class="fas fa-money-bill-wave"></i> Caja
                 </a>
             </div>

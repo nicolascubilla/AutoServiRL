@@ -24,7 +24,7 @@
             </div>
 
             <div class="nav-item">
-                <a href="index.php?page=cajas" class="nav-link">
+                <a href="index.php?page=caja" class="nav-link">
                     <i class="nav-icon fas fa-money-bill-wave"></i>
                     <span class="nav-text">Caja</span>
                 </a>
