@@ -30,6 +30,29 @@
                 </a>
             </div>
 
+            <div class="nav-item"> 
+    <a href="index.php?page=caja_historial" class="nav-link"> 
+        <i class="nav-icon fas fa-history"></i> 
+        <span class="nav-text">Historial de Cajas</span> 
+    </a> 
+</div>
+
+<div class="nav-item">
+
+    <a
+        href="index.php?page=facturacion_config"
+        class="nav-link">
+
+        <i class="nav-icon fas fa-file-invoice"></i>
+
+        <span class="nav-text">
+            Facturación
+        </span>
+
+    </a>
+
+</div>
+
             <div class="nav-item">
                 <a href="index.php?page=informes" class="nav-link">
                     <i class="nav-icon fas fa-chart-bar"></i>

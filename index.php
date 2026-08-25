@@ -11,6 +11,7 @@ require_once 'app/controllers/ProductoController.php';
 require_once 'app/controllers/CajaController.php';
 require_once 'app/controllers/VentaController.php';
 require_once 'app/controllers/TicketController.php';
+require_once 'app/controllers/FacturacionController.php';
 
 $page = $_GET['page'] ?? 'dashboard';
 
@@ -54,6 +55,27 @@ switch ($page) {
         $controller->cerrar($_POST);
         break;
 
+        case 'caja_historial':
+
+    $controller =
+        new CajaController($pdo);
+
+    $historialCajas =
+        $controller->historial();
+
+    break;
+    case 'caja_detalle':
+
+    $controller =
+        new CajaController($pdo);
+
+    $detalleCaja =
+        $controller->detalle(
+            (int) ($_GET['caja_id'] ?? 0)
+        );
+
+    break;
+
     case 'ventas':
     $controller = new VentaController($pdo);
     $ventaData = $controller->index();
@@ -82,6 +104,26 @@ switch ($page) {
     $venta = $datosTicket['venta'];
 
     $detalle = $datosTicket['detalle'];
+
+    break;
+
+    case 'facturacion_config':
+
+    $controller =
+        new FacturacionController($pdo);
+
+    $configuracion =
+        $controller->index();
+
+    break;
+
+
+case 'facturacion_config_actualizar':
+
+    $controller =
+        new FacturacionController($pdo);
+
+    $controller->actualizar($_POST);
 
     break;
  }

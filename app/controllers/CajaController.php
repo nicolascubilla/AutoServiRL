@@ -161,4 +161,20 @@ class CajaController
 
         exit;
     }
+    /**
+ * Historial de cajas cerradas
+ */
+public function historial()
+{
+    return $this->model->obtenerHistorial();
+}
+/**
+ * Obtener detalle de una caja cerrada
+ */
+public function detalle($caja_id)
+{
+    return $this->model->obtenerDetalle(
+        $caja_id
+    );
+}
 }
