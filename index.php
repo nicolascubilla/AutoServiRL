@@ -31,19 +31,19 @@ switch ($page) {
         break;
 
     case 'productos_estado':
-    $controller = new ProductoController($pdo);
-    $controller->cambiarEstado($_POST['pro_cod']);
-    break;
+        $controller = new ProductoController($pdo);
+        $controller->cambiarEstado($_POST['pro_cod']);
+        break;
 
-     case 'caja':
-    $controller = new CajaController($pdo);
+    case 'caja':
+        $controller = new CajaController($pdo);
 
-    $cajaData = $controller->index();
+        $cajaData = $controller->index();
 
-    $cajaActual = $cajaData['cajaActual'];
-    $resumenCaja = $cajaData['resumenCaja'];
+        $cajaActual = $cajaData['cajaActual'];
+        $resumenCaja = $cajaData['resumenCaja'];
 
-    break;
+        break;
 
     case 'caja_abrir':
         $controller = new CajaController($pdo);
@@ -55,78 +55,172 @@ switch ($page) {
         $controller->cerrar($_POST);
         break;
 
-        case 'caja_historial':
+    case 'caja_historial':
 
-    $controller =
-        new CajaController($pdo);
+        $controller =
+            new CajaController($pdo);
 
-    $historialCajas =
-        $controller->historial();
+        $historialCajas =
+            $controller->historial();
 
-    break;
+        break;
     case 'caja_detalle':
 
-    $controller =
-        new CajaController($pdo);
+        $controller =
+            new CajaController($pdo);
 
-    $detalleCaja =
-        $controller->detalle(
-            (int) ($_GET['caja_id'] ?? 0)
-        );
+        $detalleCaja =
+            $controller->detalle(
+                (int) ($_GET['caja_id'] ?? 0)
+            );
 
-    break;
+        break;
 
     case 'ventas':
-    $controller = new VentaController($pdo);
-    $ventaData = $controller->index();
-    break;
+        $controller = new VentaController($pdo);
+        $ventaData = $controller->index();
+        break;
 
     case 'producto_buscar_barra':
-    $controller = new VentaController($pdo);
-    $controller->buscarPorCodigoBarra(
-        $_GET['codigo_barra'] ?? ''
-    );
-    break;
+        $controller = new VentaController($pdo);
+        $controller->buscarPorCodigoBarra(
+            $_GET['codigo_barra'] ?? ''
+        );
+        break;
 
     case 'venta_guardar':
-    $controller = new VentaController($pdo);
-    $controller->guardar();
-    break;
+        $controller = new VentaController($pdo);
+        $controller->guardar();
+        break;
 
     case 'ticket':
 
-    $controller = new TicketController($pdo);
+        $controller = new TicketController($pdo);
 
-    $datosTicket = $controller->mostrar(
-        $_GET['venta_id'] ?? null
-    );
+        $datosTicket = $controller->mostrar(
+            $_GET['venta_id'] ?? null
+        );
 
-    $venta = $datosTicket['venta'];
+        $venta = $datosTicket['venta'];
 
-    $detalle = $datosTicket['detalle'];
+        $detalle = $datosTicket['detalle'];
 
-    break;
+        break;
 
     case 'facturacion_config':
 
+        $controller =
+            new FacturacionController($pdo);
+
+        $configuracion =
+            $controller->index();
+
+        break;
+
+
+    case 'facturacion_config_actualizar':
+
+        $controller =
+            new FacturacionController($pdo);
+
+        $controller->actualizar($_POST);
+
+        break;
+
+    case 'cliente_buscar_ruc':
+
+        $controller =
+            new FacturacionController($pdo);
+
+        $controller->buscarRuc();
+
+        break;
+
+    case 'facturacion':
+
+        $controller =
+            new FacturacionController($pdo);
+
+        $datosFacturacion =
+            $controller->facturarVenta(
+                $_GET['venta_id'] ?? 0
+            );
+
+
+        if (
+            isset($datosFacturacion['error'])
+        ) {
+
+            $_SESSION['error'] =
+                $datosFacturacion['error'];
+
+            header(
+                'Location: index.php?page=ventas'
+            );
+
+            exit;
+        }
+
+
+        $venta =
+            $datosFacturacion['venta'];
+
+        $detalle =
+            $datosFacturacion['detalle'];
+
+        $configuracion =
+            $datosFacturacion['configuracion'];
+             /* ==========================================
+       TOTALES DE IVA
+    =========================================== */
+
+    $totales =
+        $datosFacturacion['totales'];
+
+
+        break;
+
+        case 'factura_emitir':
+
     $controller =
         new FacturacionController($pdo);
 
-    $configuracion =
-        $controller->index();
+    $controller->emitirFactura();
 
     break;
-
-
-case 'facturacion_config_actualizar':
+    case 'factura_ver':
 
     $controller =
         new FacturacionController($pdo);
 
-    $controller->actualizar($_POST);
+    $datosFactura =
+        $controller->verFactura(
+            $_GET['factura_id'] ?? 0
+        );
+
+    if (
+        isset($datosFactura['error'])
+    ) {
+
+        $_SESSION['error'] =
+            $datosFactura['error'];
+
+        header(
+            'Location: index.php?page=ventas'
+        );
+
+        exit;
+    }
+
+    $factura =
+        $datosFactura['factura'];
+
+    $detalle =
+        $datosFactura['detalle'];
 
     break;
- }
+
+}
 
 $viewPath = "app/views/{$page}.php";
 
