@@ -64,7 +64,17 @@ $numeroFactura =
 
         </div>
 
-        <div>
+        <div class="d-flex justify-content-end gap-2">
+             <a
+    href="index.php?page=factura_imprimir&factura_id=<?= $factura['factura_id']; ?>"
+    target="_blank"
+    class="btn btn-primary">
+
+    <i class="fas fa-print"></i>
+    Imprimir Factura
+
+</a>
+
 
             <a
                 href="index.php?page=ventas"
@@ -274,45 +284,28 @@ $numeroFactura =
                                 class="text-end">
 
                                 Exenta
-
                             </th>
-
                             <th
                                 class="text-end">
-
                                 IVA 5%
-
                             </th>
-
                             <th
                                 class="text-end">
-
                                 IVA 10%
-
                             </th>
-
                             <th
                                 class="text-end">
-
                                 Subtotal
-
                             </th>
-
                         </tr>
-
                     </thead>
-
                     <tbody>
-
                         <?php foreach (
                             $detalle as $item
                         ): ?>
-
                             <tr>
-
                                 <td
                                     class="text-center">
-
                                     <?= number_format(
                                         $item[
                                             'cantidad'
@@ -321,26 +314,17 @@ $numeroFactura =
                                         ',',
                                         '.'
                                     ); ?>
-
                                 </td>
-
-
                                 <td>
-
                                     <?= htmlspecialchars(
                                         $item[
                                             'descripcion'
                                         ]
                                     ); ?>
-
                                 </td>
-
-
                                 <td
                                     class="text-end">
-
                                     Gs.
-
                                     <?= number_format(
                                         $item[
                                             'precio_unitario'
@@ -349,13 +333,9 @@ $numeroFactura =
                                         ',',
                                         '.'
                                     ); ?>
-
                                 </td>
-
-
                                 <td
                                     class="text-end">
-
                                     <?= number_format(
                                         $item[
                                             'exenta'
@@ -364,10 +344,7 @@ $numeroFactura =
                                         ',',
                                         '.'
                                     ); ?>
-
                                 </td>
-
-
                                 <td
                                     class="text-end">
 
@@ -379,13 +356,9 @@ $numeroFactura =
                                         ',',
                                         '.'
                                     ); ?>
-
                                 </td>
-
-
                                 <td
                                     class="text-end">
-
                                     <?= number_format(
                                         $item[
                                             'gravada_10'
@@ -394,17 +367,11 @@ $numeroFactura =
                                         ',',
                                         '.'
                                     ); ?>
-
                                 </td>
-
-
                                 <td
                                     class="text-end">
-
                                     <strong>
-
                                         Gs.
-
                                         <?= number_format(
                                             $item[
                                                 'subtotal'
@@ -413,48 +380,29 @@ $numeroFactura =
                                             ',',
                                             '.'
                                         ); ?>
-
                                     </strong>
-
                                 </td>
-
                             </tr>
-
                         <?php endforeach; ?>
-
                     </tbody>
-
                 </table>
-
             </div>
-
-
             <!-- ==================================
                  TOTALES
             =================================== -->
-
             <div
                 class="row justify-content-end mt-4">
-
                 <div
                     class="col-md-5">
-
                     <table
                         class="table">
-
                         <tr>
-
                             <th>
-
                                 Total Exenta
-
                             </th>
-
                             <td
                                 class="text-end">
-
                                 Gs.
-
                                 <?= number_format(
                                     $factura[
                                         'total_exenta'
@@ -463,25 +411,15 @@ $numeroFactura =
                                     ',',
                                     '.'
                                 ); ?>
-
                             </td>
-
                         </tr>
-
-
                         <tr>
-
                             <th>
-
                                 IVA 5%
-
                             </th>
-
                             <td
                                 class="text-end">
-
                                 Gs.
-
                                 <?= number_format(
                                     $factura[
                                         'total_iva_5'
@@ -490,25 +428,15 @@ $numeroFactura =
                                     ',',
                                     '.'
                                 ); ?>
-
                             </td>
-
                         </tr>
-
-
                         <tr>
-
                             <th>
-
                                 IVA 10%
-
                             </th>
-
                             <td
                                 class="text-end">
-
                                 Gs.
-
                                 <?= number_format(
                                     $factura[
                                         'total_iva_10'
@@ -517,25 +445,15 @@ $numeroFactura =
                                     ',',
                                     '.'
                                 ); ?>
-
                             </td>
-
                         </tr>
-
-
                         <tr>
-
                             <th>
-
                                 Total IVA
-
                             </th>
-
                             <td
                                 class="text-end">
-
                                 Gs.
-
                                 <?= number_format(
                                     $factura[
                                         'total_iva'
@@ -544,29 +462,18 @@ $numeroFactura =
                                     ',',
                                     '.'
                                 ); ?>
-
                             </td>
-
                         </tr>
-
-
                         <tr
                             class="table-success">
-
                             <th
                                 class="fs-5">
-
                                 TOTAL FACTURA
-
                             </th>
-
                             <td
                                 class="text-end fs-5">
-
                                 <strong>
-
                                     Gs.
-
                                     <?= number_format(
                                         $factura[
                                             'total'
@@ -575,21 +482,12 @@ $numeroFactura =
                                         ',',
                                         '.'
                                     ); ?>
-
                                 </strong>
-
                             </td>
-
                         </tr>
-
                     </table>
-
                 </div>
-
             </div>
-
         </div>
-
     </div>
-
 </div>

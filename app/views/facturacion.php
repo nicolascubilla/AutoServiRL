@@ -266,7 +266,7 @@ $detalle = $detalle ?? [];
             <!-- ==========================================
      ACCIONES DE FACTURACIÓN
 ========================================== -->
-            <div class="d-flex justify-content-end gap-2 mt-4">
+            <div>
 
                 <a
                     href="index.php?page=ventas"
@@ -527,21 +527,46 @@ $detalle = $detalle ?? [];
 
                 }
 
-                /* ==================================
-                   FACTURA CORRECTA
-                =================================== */
+               /* ==================================
+   FACTURA CORRECTA
+================================== */
 
-                console.log(
-                    'Factura generada:',
-                    data
-                );
+console.log(
+    'Factura generada:',
+    data
+);
 
-                alert(
-                    'Datos recibidos correctamente.'
-                );
 
-                window.location.href =
-                    'index.php?page=ventas';
+/* ==================================
+   VALIDAR FACTURA ID
+================================== */
+
+if (!data.factura_id) {
+
+    throw new Error(
+        'La factura fue generada, pero no se recibió su identificador.'
+    );
+
+}
+
+
+/* ==================================
+   ABRIR IMPRESIÓN
+================================== */
+
+window.open(
+    'index.php?page=factura_imprimir&factura_id=' +
+    data.factura_id,
+    '_blank'
+);
+
+
+/* ==================================
+   VOLVER A VENTAS
+================================== */
+
+window.location.href =
+    'index.php?page=ventas';
             } catch (error) {
 
                 console.error(error);

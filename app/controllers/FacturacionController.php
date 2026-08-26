@@ -604,4 +604,86 @@ public function verFactura(
             $detalle
     ];
 }
+/**
+ * Preparar datos de una factura
+ * para su impresión
+ */
+/**
+ * Preparar datos de una factura
+ * para su impresión
+ */
+public function imprimirFactura(
+    $factura_id
+) {
+
+    $factura_id =
+        (int) $factura_id;
+
+    if ($factura_id <= 0) {
+
+        return [
+            'error' =>
+                'Factura inválida.'
+        ];
+    }
+
+    // ==========================================
+    // OBTENER FACTURA
+    // ==========================================
+
+    $factura =
+        $this->facturaModel
+            ->obtenerFactura(
+                $factura_id
+            );
+
+    if (!$factura) {
+
+        return [
+            'error' =>
+                'No se encontró la factura solicitada.'
+        ];
+    }
+
+    // ==========================================
+    // OBTENER DETALLE
+    // ==========================================
+
+    $detalle =
+        $this->facturaModel
+            ->obtenerDetalleFactura(
+                $factura_id
+            );
+
+    // ==========================================
+    // OBTENER CONFIGURACIÓN DEL NEGOCIO
+    // ==========================================
+
+    $configuracion =
+        $this->model->obtener();
+
+    if (!$configuracion) {
+
+        return [
+            'error' =>
+                'No existe una configuración de facturación.'
+        ];
+    }
+
+    // ==========================================
+    // RETORNAR DATOS
+    // ==========================================
+
+    return [
+
+        'factura' =>
+            $factura,
+
+        'detalle' =>
+            $detalle,
+
+        'configuracion' =>
+            $configuracion
+    ];
+}
 }

@@ -220,6 +220,42 @@ switch ($page) {
 
     break;
 
+    case 'factura_imprimir':
+
+    $controller =
+        new FacturacionController($pdo);
+
+    $datosFactura =
+        $controller->imprimirFactura(
+            $_GET['factura_id'] ?? 0
+        );
+
+    if (
+        isset($datosFactura['error'])
+    ) {
+
+        $_SESSION['error'] =
+            $datosFactura['error'];
+
+        header(
+            'Location: index.php?page=ventas'
+        );
+
+        exit;
+    }
+
+    $factura =
+        $datosFactura['factura'];
+
+    $detalle =
+        $datosFactura['detalle'];
+        
+
+        $configuracion =
+    $datosFactura['configuracion'];
+
+    break;
+
 }
 
 $viewPath = "app/views/{$page}.php";
