@@ -339,40 +339,19 @@ class Factura
                 );
             }
 
-            /* ======================================
-           OBTENER NÚMERO DE FACTURA
-        ======================================= */
+          /* ======================================
+   OBTENER PRÓXIMO NÚMERO DE FACTURA
+====================================== */
 
-            $sqlNumero = "
-            SELECT
-                COALESCE(
-                    MAX(numero_factura),
-                    0
-                ) + 1 AS siguiente_numero
-            FROM facturas
-            WHERE establecimiento = :establecimiento
-              AND punto_expedicion = :punto_expedicion
-        ";
+$ultimoNumero =
+    (int) (
+        $configuracion[
+            'ultimo_numero_factura'
+        ] ?? 0
+    );
 
-            $stmtNumero =
-                $this->pdo->prepare(
-                    $sqlNumero
-                );
-
-            $stmtNumero->execute([
-
-                ':establecimiento' =>
-                $configuracion['establecimiento'],
-
-                ':punto_expedicion' =>
-                $configuracion['punto_expedicion']
-
-            ]);
-
-            $numeroFactura =
-                (int) $stmtNumero
-                    ->fetchColumn();
-
+$numeroFactura =
+    $ultimoNumero + 1;
             /* ======================================
            INSERTAR CABECERA
         ======================================= */
@@ -529,6 +508,33 @@ class Factura
                 ]);
             }
 
+
+/* ======================================
+   ACTUALIZAR ÚLTIMO NÚMERO UTILIZADO
+====================================== */
+
+$sqlActualizarNumero = "
+    UPDATE facturacion_config
+    SET ultimo_numero_factura =
+        :ultimo_numero_factura
+    WHERE config_id =
+        :config_id
+";
+
+$stmtActualizarNumero =
+    $this->pdo->prepare(
+        $sqlActualizarNumero
+    );
+
+$stmtActualizarNumero->execute([
+
+    ':ultimo_numero_factura' =>
+        $numeroFactura,
+
+    ':config_id' =>
+        $configuracion['config_id']
+
+]);
             /* ======================================
            CONFIRMAR TRANSACCIÓN
         ======================================= */
@@ -569,6 +575,7 @@ class Factura
             throw $e;
         }
     }
+    
     /**
      * Calcular los totales de IVA
      * de una factura.

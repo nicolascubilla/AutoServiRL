@@ -240,28 +240,32 @@ switch ($page) {
         header(
             'Location: index.php?page=ventas'
         );
-
         exit;
     }
 
     $factura =
         $datosFactura['factura'];
-
     $detalle =
         $datosFactura['detalle'];
-        
-
         $configuracion =
     $datosFactura['configuracion'];
-
     break;
-
 }
 
 $viewPath = "app/views/{$page}.php";
 
 if (!file_exists($viewPath)) {
     $viewPath = "app/views/404.php";
+}
+/* ==========================================
+   VISTA ESPECIAL PARA IMPRESIÓN
+========================================== */
+
+if ($page === 'factura_imprimir') {
+
+    include $viewPath;
+
+    exit;
 }
 
 include 'app/views/layouts/header.php';
