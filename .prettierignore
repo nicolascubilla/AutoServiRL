@@ -1,0 +1,8 @@
+node_modules/
+.git/
+.vscode/
+public/assets/css/
+public/assets/js/
+vendor/
+*.min.js
+*.min.css

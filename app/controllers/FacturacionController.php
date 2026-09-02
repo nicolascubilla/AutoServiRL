@@ -543,147 +543,147 @@ class FacturacionController
         exit;
     }
     /**
- * Obtener una factura completa
- * para visualizarla.
- */
-public function verFactura(
-    $factura_id
-) {
-    $factura_id =
-        (int) $factura_id;
+     * Obtener una factura completa
+     * para visualizarla.
+     */
+    public function verFactura(
+        $factura_id
+    ) {
+        $factura_id =
+            (int) $factura_id;
 
-    /* ======================================
+        /* ======================================
        VALIDAR ID
     ======================================= */
 
-    if ($factura_id <= 0) {
+        if ($factura_id <= 0) {
 
-        return [
-            'error' =>
+            return [
+                'error' =>
                 'Factura inválida.'
-        ];
-    }
+            ];
+        }
 
-    /* ======================================
+        /* ======================================
        OBTENER CABECERA
     ======================================= */
 
-    $factura =
-        $this->facturaModel
+        $factura =
+            $this->facturaModel
             ->obtenerFactura(
                 $factura_id
             );
 
-    if (!$factura) {
+        if (!$factura) {
 
-        return [
-            'error' =>
+            return [
+                'error' =>
                 'No se encontró la factura solicitada.'
-        ];
-    }
+            ];
+        }
 
-    /* ======================================
+        /* ======================================
        OBTENER DETALLE
     ======================================= */
 
-    $detalle =
-        $this->facturaModel
+        $detalle =
+            $this->facturaModel
             ->obtenerDetalleFactura(
                 $factura_id
             );
 
-    /* ======================================
+        /* ======================================
        RETORNAR DATOS
     ======================================= */
 
-    return [
-        'factura' =>
+        return [
+            'factura' =>
             $factura,
 
-        'detalle' =>
+            'detalle' =>
             $detalle
-    ];
-}
-/**
- * Preparar datos de una factura
- * para su impresión
- */
-/**
- * Preparar datos de una factura
- * para su impresión
- */
-public function imprimirFactura(
-    $factura_id
-) {
-
-    $factura_id =
-        (int) $factura_id;
-
-    if ($factura_id <= 0) {
-
-        return [
-            'error' =>
-                'Factura inválida.'
         ];
     }
+    /**
+     * Preparar datos de una factura
+     * para su impresión
+     */
+    /**
+     * Preparar datos de una factura
+     * para su impresión
+     */
+    public function imprimirFactura(
+        $factura_id
+    ) {
 
-    // ==========================================
-    // OBTENER FACTURA
-    // ==========================================
+        $factura_id =
+            (int) $factura_id;
 
-    $factura =
-        $this->facturaModel
+        if ($factura_id <= 0) {
+
+            return [
+                'error' =>
+                'Factura inválida.'
+            ];
+        }
+
+        // ==========================================
+        // OBTENER FACTURA
+        // ==========================================
+
+        $factura =
+            $this->facturaModel
             ->obtenerFactura(
                 $factura_id
             );
 
-    if (!$factura) {
+        if (!$factura) {
 
-        return [
-            'error' =>
+            return [
+                'error' =>
                 'No se encontró la factura solicitada.'
-        ];
-    }
+            ];
+        }
 
-    // ==========================================
-    // OBTENER DETALLE
-    // ==========================================
+        // ==========================================
+        // OBTENER DETALLE
+        // ==========================================
 
-    $detalle =
-        $this->facturaModel
+        $detalle =
+            $this->facturaModel
             ->obtenerDetalleFactura(
                 $factura_id
             );
 
-    // ==========================================
-    // OBTENER CONFIGURACIÓN DEL NEGOCIO
-    // ==========================================
+        // ==========================================
+        // OBTENER CONFIGURACIÓN DEL NEGOCIO
+        // ==========================================
 
-    $configuracion =
-        $this->model->obtener();
+        $configuracion =
+            $this->model->obtener();
 
-    if (!$configuracion) {
+        if (!$configuracion) {
+
+            return [
+                'error' =>
+                'No existe una configuración de facturación.'
+            ];
+        }
+
+        // ==========================================
+        // RETORNAR DATOS
+        // ==========================================
 
         return [
-            'error' =>
-                'No existe una configuración de facturación.'
-        ];
-    }
 
-    // ==========================================
-    // RETORNAR DATOS
-    // ==========================================
-
-    return [
-
-        'factura' =>
+            'factura' =>
             $factura,
 
-        'detalle' =>
+            'detalle' =>
             $detalle,
 
-        'configuracion' =>
+            'configuracion' =>
             $configuracion
-    ];
-}
+        ];
+    }
 }
