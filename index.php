@@ -7,11 +7,15 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once 'config/database.php';
+require_once 'app/controllers/DashboardController.php';
 require_once 'app/controllers/ProductoController.php';
+require_once 'app/controllers/StockController.php';
 require_once 'app/controllers/CajaController.php';
 require_once 'app/controllers/VentaController.php';
 require_once 'app/controllers/TicketController.php';
 require_once 'app/controllers/FacturacionController.php';
+require_once 'app/controllers/InformeController.php';
+require_once 'app/controllers/UsuarioController.php';
 
 $page = $_GET['page'] ?? 'dashboard';
 
@@ -19,6 +23,11 @@ $productos = null;
 
 
 switch ($page) {
+
+    case 'dashboard':
+        $controller = new DashboardController($pdo);
+        $dashboard = $controller->index();
+        break;
 
     case 'productos':
         $controller = new ProductoController($pdo);
@@ -33,6 +42,36 @@ switch ($page) {
     case 'productos_estado':
         $controller = new ProductoController($pdo);
         $controller->cambiarEstado($_POST['pro_cod']);
+        break;
+
+    case 'stock':
+        $controller = new StockController($pdo);
+        $productos = $controller->index();
+        break;
+
+    case 'stock_entrada':
+        $controller = new StockController($pdo);
+        $controller->movimiento('entrada', $_POST);
+        break;
+
+    case 'stock_salida':
+        $controller = new StockController($pdo);
+        $controller->movimiento('salida', $_POST);
+        break;
+
+    case 'stock_minimo':
+        $controller = new StockController($pdo);
+        $controller->minimo($_POST);
+        break;
+
+    case 'stock_consultar':
+        $controller = new StockController($pdo);
+        $controller->consultar();
+        break;
+
+    case 'stock_historial':
+        $controller = new StockController($pdo);
+        $controller->historialAction();
         break;
 
     case 'caja':
@@ -81,6 +120,11 @@ switch ($page) {
         $ventaData = $controller->index();
         break;
 
+    case 'ventas_historial':
+        $controller = new VentaController($pdo);
+        $historialVentas = $controller->listar();
+        break;
+
     case 'producto_buscar_barra':
         $controller = new VentaController($pdo);
         $controller->buscarPorCodigoBarra(
@@ -91,6 +135,11 @@ switch ($page) {
     case 'venta_guardar':
         $controller = new VentaController($pdo);
         $controller->guardar();
+        break;
+
+    case 'venta_anular':
+        $controller = new VentaController($pdo);
+        $controller->anular();
         break;
 
     case 'ticket':
@@ -218,6 +267,9 @@ switch ($page) {
     $detalle =
         $datosFactura['detalle'];
 
+    $configuracion =
+        $datosFactura['configuracion'] ?? [];
+
     break;
 
     case 'factura_imprimir':
@@ -250,6 +302,94 @@ switch ($page) {
         $configuracion =
     $datosFactura['configuracion'];
     break;
+
+    case 'factura_historial':
+
+    $controller =
+        new FacturacionController($pdo);
+
+    $facturas =
+        $controller->listarFacturas();
+
+    break;
+
+    case 'informes':
+
+    $controller =
+        new InformeController($pdo);
+
+    $informes =
+        $controller->index();
+
+    $desde = $informes['desde'];
+    $hasta = $informes['hasta'];
+    $informeVentas =
+        $informes['ventas'];
+    $ventasPorDia =
+        $informes['ventasPorDia'];
+    $informeFacturacion =
+        $informes['facturacion'];
+    $topProductos =
+        $informes['topProductos'];
+
+    break;
+
+    case 'informes_exportar':
+
+    $controller =
+        new InformeController($pdo);
+
+    $controller->exportarCsv(
+        $_GET['tipo'] ?? 'ventas'
+    );
+
+    break;
+
+    case 'informes_imprimir':
+
+    $controller =
+        new InformeController($pdo);
+
+    $datosImpresion =
+        $controller->imprimir();
+
+    $desde = $datosImpresion['desde'];
+    $hasta = $datosImpresion['hasta'];
+    $informeVentas =
+        $datosImpresion['ventas'];
+    $ventasPorDia =
+        $datosImpresion['ventasPorDia'];
+    $informeFacturacion =
+        $datosImpresion['facturacion'];
+    $topProductos =
+        $datosImpresion['topProductos'];
+    $configuracion =
+        $datosImpresion['configuracion'];
+
+    break;
+
+    case 'cotizacion':
+
+    $configModel =
+        new FacturacionConfig($pdo);
+
+    $configuracion =
+        $configModel->obtener();
+
+    break;
+
+    case 'cambiar_contrasena':
+
+    break;
+
+    case 'cambiar_contrasena_guardar':
+
+    $usuarioController =
+        new UsuarioController($pdo);
+
+    $usuarioController->cambiarContrasena();
+
+    break;
 }
 
 $viewPath = "app/views/{$page}.php";
@@ -261,7 +401,9 @@ if (!file_exists($viewPath)) {
    VISTA ESPECIAL PARA IMPRESIÓN
 ========================================== */
 
-if ($page === 'factura_imprimir') {
+if ($page === 'factura_imprimir' ||
+    $page === 'informes_imprimir' ||
+    $page === 'cotizacion') {
 
     include $viewPath;
 

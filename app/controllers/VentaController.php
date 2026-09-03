@@ -154,4 +154,51 @@ class VentaController
             exit;
         }
     }
+    /**
+     * Historial de ventas con estado
+     * de facturación.
+     */
+    public function listar()
+    {
+        return $this->model
+            ->listarConFacturacion();
+    }
+    /**
+     * Anular una venta (reversa completa).
+     */
+    public function anular()
+    {
+        $venta_id =
+            (int) (
+                $_POST['venta_id'] ?? 0
+            );
+        $motivo =
+            trim(
+                (string) (
+                    $_POST['motivo'] ?? ''
+                )
+            );
+        $usuario_id =
+            $_SESSION['user_id'];
+
+        try {
+            $this->model->anular(
+                $venta_id,
+                $usuario_id,
+                $motivo !== ''
+                    ? $motivo
+                    : null
+            );
+            $_SESSION['success'] =
+                'Venta anulada correctamente.';
+        } catch (Exception $e) {
+            $_SESSION['error'] =
+                $e->getMessage();
+        }
+
+        header(
+            'Location: index.php?page=ventas_historial'
+        );
+        exit;
+    }
 }

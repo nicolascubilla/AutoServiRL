@@ -113,6 +113,20 @@ window.addEventListener("resize", function(){
     }
 
 });
+
+/* ===== Marcar enlace activo según la página actual ===== */
+(function () {
+    var params = new URLSearchParams(window.location.search);
+    var page = params.get("page") || "dashboard";
+    var links = document.querySelectorAll('.nav-menu .nav-link');
+    links.forEach(function (link) {
+        var href = link.getAttribute('href') || '';
+        var m = href.match(/[?&]page=([^&]+)/);
+        if (m && m[1] === page) {
+            link.classList.add('active');
+        }
+    });
+})();
 </script>
 
 </body>

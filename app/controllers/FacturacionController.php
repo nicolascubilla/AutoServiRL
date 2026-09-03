@@ -592,6 +592,9 @@ class FacturacionController
                 $factura_id
             );
 
+        $configuracion =
+            $this->model->obtener();
+
         /* ======================================
        RETORNAR DATOS
     ======================================= */
@@ -601,13 +604,12 @@ class FacturacionController
             $factura,
 
             'detalle' =>
-            $detalle
+            $detalle,
+
+            'configuracion' =>
+            $configuracion
         ];
     }
-    /**
-     * Preparar datos de una factura
-     * para su impresión
-     */
     /**
      * Preparar datos de una factura
      * para su impresión
@@ -685,5 +687,14 @@ class FacturacionController
             'configuracion' =>
             $configuracion
         ];
+    }
+    /**
+     * Listar facturas emitidas
+     * para el historial.
+     */
+    public function listarFacturas()
+    {
+        return $this->facturaModel
+            ->listar();
     }
 }

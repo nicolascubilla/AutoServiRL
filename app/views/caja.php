@@ -1,807 +1,330 @@
 <div class="container-fluid">
 
     <!-- ==========================================
-         MENSAJE SUCCESS
+         MENSAJES
     =========================================== -->
     <?php if (isset($_SESSION['success'])): ?>
-
-        <div
-            id="mensajeSuccess"
-            class="alert alert-success alert-dismissible fade show"
-            role="alert">
-
+        <div id="mensajeSuccess" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
             <?= htmlspecialchars($_SESSION['success']); ?>
-
-            <button
-                type="button"
-                class="btn-close"
-                data-bs-dismiss="alert">
-            </button>
-
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
-
         <?php unset($_SESSION['success']); ?>
-
     <?php endif; ?>
 
-
-    <!-- ==========================================
-         MENSAJE ERROR
-    =========================================== -->
     <?php if (isset($_SESSION['error'])): ?>
-
-        <div
-            id="mensajeError"
-            class="alert alert-danger alert-dismissible fade show"
-            role="alert">
-
+        <div id="mensajeError" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
             <?= htmlspecialchars($_SESSION['error']); ?>
-
-            <button
-                type="button"
-                class="btn-close"
-                data-bs-dismiss="alert">
-            </button>
-
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
-
         <?php unset($_SESSION['error']); ?>
-
     <?php endif; ?>
-
 
     <!-- ==========================================
          ENCABEZADO
     =========================================== -->
-    <div class="row align-items-center mb-4">
-
-        <div class="col-md-8">
-
-            <h2 class="mb-0">
-
-                <i class="fas fa-cash-register"></i>
-
-                Caja
-
-            </h2>
-
+    <div class="page-header">
+        <div>
+            <h2 class="mb-0"><i class="fas fa-cash-register me-2"></i>Caja</h2>
+            <p class="text-muted mb-0">
+                <?= isset($cajaActual) && $cajaActual
+                    ? "Caja abierta #{$cajaActual['caja_id']}"
+                    : "No hay caja abierta actualmente" ?>
+            </p>
         </div>
-
+        <?php if (isset($cajaActual) && $cajaActual): ?>
+            <span class="badge rounded-pill bg-success fs-6 px-3 py-2">
+                <i class="fas fa-circle me-1"></i> ABIERTA
+            </span>
+        <?php else: ?>
+            <span class="badge rounded-pill bg-secondary fs-6 px-3 py-2">
+                <i class="fas fa-circle me-1"></i> CERRADA
+            </span>
+        <?php endif; ?>
     </div>
-
 
     <?php if (!isset($cajaActual) || !$cajaActual): ?>
 
-
         <!-- ======================================
-             CAJA CERRADA
+             CAJA CERRADA → FORMULARIO APERTURA
         ======================================= -->
-        <div class="row">
-
-            <div class="col-md-6">
-
-                <div class="card shadow-sm">
-
-                    <div class="card-header">
-
-                        <h5 class="mb-0">
-
-                            <i class="fas fa-lock"></i>
-
-                            Caja cerrada
-
-                        </h5>
-
-                    </div>
-
-
-                    <div class="card-body">
-
-                        <p class="text-muted">
-
-                            Actualmente no existe una caja abierta
-                            para el usuario.
-
-                        </p>
-
-
-                        <form
-                            method="POST"
-                            action="index.php?page=caja_abrir"
-                            id="frmAbrirCaja">
-
-
-                            <div class="mb-3">
-
-                                <label class="form-label">
-
-                                    Monto inicial
-
-                                </label>
-
-
-                                <input
-                                    type="text"
-                                    id="monto_inicial"
-                                    name="monto_inicial"
-                                    class="form-control"
-                                    autocomplete="off"
-                                    required>
-
-
-                                <small class="text-muted">
-
-                                    Dinero disponible al iniciar
-                                    la jornada.
-
-                                </small>
-
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <div class="state-icon bg-secondary-subtle text-secondary mx-auto mb-3">
+                                <i class="fas fa-lock"></i>
                             </div>
+                            <h5 class="mb-1 fw-bold">Abrir Caja</h5>
+                            <p class="text-muted mb-0">
+                                Registre el dinero disponible para iniciar la jornada
+                            </p>
+                        </div>
 
-
-                            <button
-                                type="submit"
-                                class="btn btn-success">
-
-                                <i class="fas fa-lock-open"></i>
-
-                                Abrir Caja
-
+                        <form method="POST" action="index.php?page=caja_abrir" id="frmAbrirCaja">
+                            <div class="mb-4">
+                                <label class="form-label">Monto inicial <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="fas fa-money-bill-wave text-muted"></i></span>
+                                    <input type="text" id="monto_inicial" name="monto_inicial" class="form-control" autocomplete="off" required>
+                                </div>
+                                <small class="text-muted">Dinero disponible al iniciar la jornada</small>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-lock-open me-1"></i> Abrir Caja
                             </button>
-
                         </form>
-
                     </div>
-
                 </div>
-
             </div>
-
         </div>
 
-
     <?php else: ?>
-
 
         <!-- ======================================
              CAJA ABIERTA
         ======================================= -->
-        <div class="row">
 
-            <div class="col-md-10 col-lg-8">
-
-                <div class="card shadow-sm">
-
-
-                    <!-- ==================================
-                         HEADER
-                    =================================== -->
-                    <div class="card-header">
-
-                        <div
-                            class="d-flex justify-content-between align-items-center">
-
-                            <h5 class="mb-0">
-
-                                Caja
-                                #<?= $cajaActual['caja_id']; ?>
-
-                            </h5>
-
-
-                            <span class="badge bg-success">
-
-                                <i class="fas fa-circle"></i>
-
-                                ABIERTA
-
-                            </span>
-
+        <!-- INFORMACIÓN GENERAL -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="summary-icon bg-info-subtle text-info">
+                            <i class="fas fa-user"></i>
                         </div>
-
+                        <div>
+                            <p class="text-muted mb-0 small">Usuario</p>
+                            <h5 class="mb-1 fw-semibold"><?= htmlspecialchars($cajaActual['nombre_completo']); ?></h5>
+                            <small class="text-muted">Caja #<?= $cajaActual['caja_id']; ?></small>
+                        </div>
                     </div>
-
-
-                    <!-- ==================================
-                         BODY
-                    =================================== -->
-                    <div class="card-body">
-
-
-                        <!-- INFORMACIÓN GENERAL -->
-                        <div class="row mb-3">
-
-                            <div class="col-md-6">
-
-                                <p>
-
-                                    <strong>
-                                        Usuario:
-                                    </strong>
-
-                                    <?= htmlspecialchars(
-                                        $cajaActual['nombre_completo']
-                                    ); ?>
-
-                                </p>
-
-
-                                <p>
-
-                                    <strong>
-                                        Fecha apertura:
-                                    </strong>
-
-                                    <?= date(
-                                        'd/m/Y H:i',
-                                        strtotime(
-                                            $cajaActual['fecha_apertura']
-                                        )
-                                    ); ?>
-
-                                </p>
-
-                            </div>
-
-
-                            <div class="col-md-6">
-
-                                <p>
-
-                                    <strong>
-                                        Monto inicial:
-                                    </strong>
-
-                                    <span class="fs-5">
-
-                                        Gs.
-
-                                        <?= number_format(
-                                            $cajaActual['monto_inicial'],
-                                            0,
-                                            ',',
-                                            '.'
-                                        ); ?>
-
-                                    </span>
-
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <hr>
-
-
-                        <!-- ==================================
-                             RESUMEN DE CAJA
-                        =================================== -->
-                        <?php if (isset($resumenCaja) && $resumenCaja): ?>
-
-
-                            <h5 class="mb-3">
-
-                                <i class="fas fa-chart-bar"></i>
-
-                                Resumen de Caja
-
-                            </h5>
-
-
-                            <div class="table-responsive">
-
-                                <table class="table table-sm">
-
-                                    <tbody>
-
-
-                                        <!-- EFECTIVO INICIAL -->
-                                        <tr>
-
-                                            <td>
-
-                                                Efectivo inicial
-
-                                            </td>
-
-                                            <td class="text-end">
-
-                                                <strong>
-
-                                                    Gs.
-
-                                                    <?= number_format(
-                                                        $resumenCaja['monto_inicial'],
-                                                        0,
-                                                        ',',
-                                                        '.'
-                                                    ); ?>
-
-                                                </strong>
-
-                                            </td>
-
-                                        </tr>
-
-
-                                        <!-- INGRESOS EFECTIVO -->
-                                        <tr>
-
-                                            <td>
-
-                                                Ingresos en efectivo
-
-                                            </td>
-
-                                            <td class="text-end">
-
-                                                Gs.
-
-                                                <?= number_format(
-                                                    $resumenCaja['ingresos_efectivo'],
-                                                    0,
-                                                    ',',
-                                                    '.'
-                                                ); ?>
-
-                                            </td>
-
-                                        </tr>
-
-
-                                        <!-- TRANSFERENCIAS -->
-                                        <tr>
-
-                                            <td>
-
-                                                Ingresos por transferencia
-
-                                            </td>
-
-                                            <td class="text-end">
-
-                                                Gs.
-
-                                                <?= number_format(
-                                                    $resumenCaja['ingresos_transferencia'],
-                                                    0,
-                                                    ',',
-                                                    '.'
-                                                ); ?>
-
-                                            </td>
-
-                                        </tr>
-
-
-                                        <!-- EGRESOS -->
-                                        <tr>
-
-                                            <td>
-
-                                                Egresos
-
-                                            </td>
-
-                                            <td class="text-end">
-
-                                                Gs.
-
-                                                <?= number_format(
-                                                    $resumenCaja['egresos'],
-                                                    0,
-                                                    ',',
-                                                    '.'
-                                                ); ?>
-
-                                            </td>
-
-                                        </tr>
-
-
-                                        <!-- TOTAL ESPERADO -->
-                                        <tr class="table-light">
-
-                                            <td>
-
-                                                <strong>
-
-                                                    EFECTIVO ESPERADO
-
-                                                </strong>
-
-                                            </td>
-
-                                            <td class="text-end">
-
-                                                <strong class="fs-5">
-
-                                                    Gs.
-
-                                                    <?= number_format(
-                                                        $resumenCaja['monto_esperado'],
-                                                        0,
-                                                        ',',
-                                                        '.'
-                                                    ); ?>
-
-                                                </strong>
-
-                                            </td>
-
-                                        </tr>
-
-                                    </tbody>
-
-                                </table>
-
-                            </div>
-
-
-                        <?php endif; ?>
-
-
-                        <hr>
-
-
-                        <!-- ==================================
-                             BOTONES
-                        =================================== -->
-                        <div class="d-flex gap-2">
-
-                            <a
-                                href="index.php?page=ventas"
-                                class="btn btn-primary">
-
-                                <i class="fas fa-shopping-cart"></i>
-
-                                Nueva Venta
-
-                            </a>
-
-
-                            <button
-                                type="button"
-                                class="btn btn-danger"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modalCerrarCaja">
-
-                                <i class="fas fa-lock"></i>
-
-                                Cerrar Caja
-
-                            </button>
-
-                        </div>
-
-                    </div>
-
                 </div>
-
             </div>
-
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="summary-icon bg-primary-subtle text-primary">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted mb-0 small">Fecha apertura</p>
+                            <h5 class="mb-0 fw-semibold">
+                                <?= date('d/m/Y', strtotime($cajaActual['fecha_apertura'])); ?>
+                            </h5>
+                            <small class="text-muted"><?= date('H:i', strtotime($cajaActual['fecha_apertura'])); ?> hs</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="summary-icon bg-warning-subtle text-warning">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted mb-0 small">Monto inicial</p>
+                            <h5 class="mb-0 fw-bold">Gs. <?= number_format($cajaActual['monto_inicial'], 0, ',', '.'); ?></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
+        <!-- RESUMEN DE CAJA -->
+        <?php if (isset($resumenCaja) && $resumenCaja): ?>
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body py-3">
+                            <p class="text-muted mb-1 small">Ingresos en efectivo</p>
+                            <h5 class="mb-0 fw-bold text-success">
+                                Gs. <?= number_format($resumenCaja['ingresos_efectivo'], 0, ',', '.'); ?>
+                            </h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body py-3">
+                            <p class="text-muted mb-1 small">Ingresos por transferencia</p>
+                            <h5 class="mb-0 fw-bold text-info">
+                                Gs. <?= number_format($resumenCaja['ingresos_transferencia'], 0, ',', '.'); ?>
+                            </h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body py-3">
+                            <p class="text-muted mb-1 small">Egresos</p>
+                            <h5 class="mb-0 fw-bold text-danger">
+                                Gs. <?= number_format($resumenCaja['egresos'], 0, ',', '.'); ?>
+                            </h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card border-0 shadow-sm h-100 border-3 border-success">
+                        <div class="card-body py-3">
+                            <p class="text-muted mb-1 small">Efectivo esperado</p>
+                            <h5 class="mb-0 fw-bold text-success">
+                                Gs. <?= number_format($resumenCaja['monto_esperado'], 0, ',', '.'); ?>
+                            </h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <!-- ACCIONES -->
+        <div class="d-flex flex-wrap gap-2">
+            <a href="index.php?page=ventas" class="btn btn-primary">
+                <i class="fas fa-shopping-cart me-1"></i> Nueva Venta
+            </a>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalCerrarCaja">
+                <i class="fas fa-lock me-1"></i> Cerrar Caja
+            </button>
+        </div>
 
     <?php endif; ?>
 
 </div>
-
 
 <!-- ==========================================
      MODAL CERRAR CAJA
 ========================================== -->
 <?php if (isset($cajaActual) && $cajaActual): ?>
 
-    <div
-        class="modal fade"
-        id="modalCerrarCaja"
-        tabindex="-1">
-
-        <div class="modal-dialog">
-
-            <form
-                method="POST"
-                action="index.php?page=caja_cerrar"
-                id="frmCerrarCaja"
-                class="modal-content">
-
-
+    <div class="modal fade" id="modalCerrarCaja" tabindex="-1" aria-labelledby="modalCerrarCajaLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="POST" action="index.php?page=caja_cerrar" id="frmCerrarCaja" class="modal-content">
                 <div class="modal-header">
-
-                    <h5 class="modal-title">
-
-                        <i class="fas fa-lock"></i>
-
-                        Cerrar Caja
-
+                    <h5 class="modal-title" id="modalCerrarCajaLabel">
+                        <i class="fas fa-lock me-2"></i>Cerrar Caja
                     </h5>
-
-
-                    <button
-                        type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal">
-
-                    </button>
-
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-
-
                 <div class="modal-body">
+                    <input type="hidden" name="caja_id" value="<?= $cajaActual['caja_id']; ?>">
 
-
-                    <input
-                        type="hidden"
-                        name="caja_id"
-                        value="<?= $cajaActual['caja_id']; ?>">
-
-
-                    <!-- RESUMEN DEL CIERRE -->
-                    <div class="alert alert-info">
-
-                        <strong>
-
-                            Caja
-                            #<?= $cajaActual['caja_id']; ?>
-
-                        </strong>
-
-                        <br>
-
-                        Efectivo esperado:
-
-                        <strong>
-
-                            Gs.
-
-                            <?= number_format(
-                                $resumenCaja['monto_esperado'] ?? 0,
-                                0,
-                                ',',
-                                '.'
-                            ); ?>
-
-                        </strong>
-
+                    <div class="alert alert-info d-flex align-items-center gap-2">
+                        <i class="fas fa-info-circle"></i>
+                        <div>
+                            <strong>Caja #<?= $cajaActual['caja_id']; ?></strong><br>
+                            Efectivo esperado:
+                            <strong>Gs. <?= number_format($resumenCaja['monto_esperado'] ?? 0, 0, ',', '.'); ?></strong>
+                        </div>
                     </div>
 
-
-                    <!-- MONTO CONTADO -->
                     <div class="mb-3">
-
-                        <label class="form-label">
-
-                            Efectivo contado
-
-                        </label>
-
-
-                        <input
-                            type="text"
-                            id="monto_cierre"
-                            name="monto_cierre"
-                            class="form-control"
-                            autocomplete="off"
-                            required>
-
-
-                        <small class="text-muted">
-
-                            Ingrese el dinero físico
-                            contado al cerrar la caja.
-
-                        </small>
-
+                        <label class="form-label">Efectivo contado <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fas fa-money-bill-wave text-muted"></i></span>
+                            <input type="text" id="monto_cierre" name="monto_cierre" class="form-control" autocomplete="off" required>
+                        </div>
+                        <small class="text-muted">Ingrese el dinero físico contado al cerrar la caja</small>
                     </div>
 
-
-                    <!-- OBSERVACIÓN -->
                     <div class="mb-3">
-
-                        <label class="form-label">
-
-                            Observación
-
-                        </label>
-
-
-                        <textarea
-                            name="observacion"
-                            class="form-control"
-                            rows="3"
-                            placeholder="Opcional"></textarea>
-
+                        <label class="form-label">Observación</label>
+                        <textarea name="observacion" class="form-control" rows="3" placeholder="Opcional"></textarea>
                     </div>
-
                 </div>
-
-
                 <div class="modal-footer">
-
-                    <button
-                        type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">
-
-                        Cancelar
-
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-lock me-1"></i> Confirmar cierre
                     </button>
-
-
-                    <button
-                        type="submit"
-                        class="btn btn-danger">
-
-                        <i class="fas fa-lock"></i>
-
-                        Confirmar cierre
-
-                    </button>
-
                 </div>
-
             </form>
-
         </div>
-
     </div>
 
 <?php endif; ?>
 
+<style>
+.state-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+}
+
+.summary-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+</style>
 
 <script>
-
     /* ======================================================
        AUTONUMERIC
     ====================================================== */
-
-    const montoInicial =
-        document.getElementById('monto_inicial');
-
-
+    const montoInicial = document.getElementById('monto_inicial');
     if (montoInicial) {
-
-        new AutoNumeric(
-            '#monto_inicial',
-            {
-                digitGroupSeparator: '.',
-                decimalCharacter: ',',
-                decimalPlaces: 0,
-                currencySymbol: 'Gs. ',
-                currencySymbolPlacement: 'p',
-                minimumValue: '0'
-            }
-        );
-
+        new AutoNumeric('#monto_inicial', {
+            digitGroupSeparator: '.',
+            decimalCharacter: ',',
+            decimalPlaces: 0,
+            currencySymbol: 'Gs. ',
+            currencySymbolPlacement: 'p',
+            minimumValue: '0'
+        });
     }
 
-
-    const montoCierre =
-        document.getElementById('monto_cierre');
-
-
+    const montoCierre = document.getElementById('monto_cierre');
     if (montoCierre) {
-
-        new AutoNumeric(
-            '#monto_cierre',
-            {
-                digitGroupSeparator: '.',
-                decimalCharacter: ',',
-                decimalPlaces: 0,
-                currencySymbol: 'Gs. ',
-                currencySymbolPlacement: 'p',
-                minimumValue: '0'
-            }
-        );
-
+        new AutoNumeric('#monto_cierre', {
+            digitGroupSeparator: '.',
+            decimalCharacter: ',',
+            decimalPlaces: 0,
+            currencySymbol: 'Gs. ',
+            currencySymbolPlacement: 'p',
+            minimumValue: '0'
+        });
     }
-
 
     /* ======================================================
        CONVERTIR AUTONUMERIC A VALOR NUMERICO
     ====================================================== */
-
-    const frmAbrirCaja =
-        document.getElementById('frmAbrirCaja');
-
-
+    const frmAbrirCaja = document.getElementById('frmAbrirCaja');
     if (frmAbrirCaja) {
-
-        frmAbrirCaja.addEventListener(
-            'submit',
-            function() {
-
-                const elemento =
-                    AutoNumeric.getAutoNumericElement(
-                        '#monto_inicial'
-                    );
-
-
-                if (elemento) {
-
-                    document.getElementById(
-                        'monto_inicial'
-                    ).value =
-                        elemento.getNumericString();
-
-                }
-
-            }
-        );
-
+        frmAbrirCaja.addEventListener('submit', function() {
+            const el = AutoNumeric.getAutoNumericElement('#monto_inicial');
+            if (el) document.getElementById('monto_inicial').value = el.getNumericString();
+        });
     }
 
-
-    const frmCerrarCaja =
-        document.getElementById('frmCerrarCaja');
-
-
+    const frmCerrarCaja = document.getElementById('frmCerrarCaja');
     if (frmCerrarCaja) {
-
-        frmCerrarCaja.addEventListener(
-            'submit',
-            function() {
-
-                const elemento =
-                    AutoNumeric.getAutoNumericElement(
-                        '#monto_cierre'
-                    );
-
-
-                if (elemento) {
-
-                    document.getElementById(
-                        'monto_cierre'
-                    ).value =
-                        elemento.getNumericString();
-
-                }
-
-            }
-        );
-
+        frmCerrarCaja.addEventListener('submit', function() {
+            const el = AutoNumeric.getAutoNumericElement('#monto_cierre');
+            if (el) document.getElementById('monto_cierre').value = el.getNumericString();
+        });
     }
-
 
     /* ======================================================
-       ALERTAS
+       ALERTAS AUTO-CIERRE
     ====================================================== */
-
-    document.addEventListener(
-        "DOMContentLoaded",
-        function() {
-
-            const alertas =
-                document.querySelectorAll(
-                    '#mensajeSuccess, #mensajeError'
-                );
-
-
-            alertas.forEach(
-                function(alerta) {
-
-                    setTimeout(
-                        function() {
-
-                            const bsAlert =
-                                bootstrap.Alert
-                                .getOrCreateInstance(
-                                    alerta
-                                );
-
-                            bsAlert.close();
-
-                        },
-                        3000
-                    );
-
-                }
-            );
-
-        }
-    );
-
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll('#mensajeSuccess, #mensajeError')
+            .forEach(function(alerta) {
+                setTimeout(function() {
+                    bootstrap.Alert.getOrCreateInstance(alerta).close();
+                }, 3000);
+            });
+    });
 </script>

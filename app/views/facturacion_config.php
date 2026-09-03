@@ -1,576 +1,319 @@
+<?php
+$hoy = date('Y-m-d');
+$fin = $configuracion['fecha_fin_vigencia'] ?? null;
+$ini = $configuracion['fecha_inicio_vigencia'] ?? null;
+
+if ($fin && $ini && $hoy >= $ini && $hoy <= $fin) {
+    $estadoTimbrado = ['tipo' => 'vigente', 'texto' => 'Vigente', 'icono' => 'fa-check-circle', 'color' => 'success'];
+} elseif ($fin && $fin < $hoy) {
+    $estadoTimbrado = ['tipo' => 'vencido', 'texto' => 'Vencido', 'icono' => 'fa-times-circle', 'color' => 'danger'];
+} else {
+    $estadoTimbrado = ['tipo' => 'proximo', 'texto' => 'Próximo a iniciar', 'icono' => 'fa-hourglass-half', 'color' => 'warning'];
+}
+
+$siguienteNumero = ((int) $configuracion['ultimo_numero_factura']) + 1;
+$numeroFacturaPreview =
+    str_pad($configuracion['establecimiento'], 3, '0', STR_PAD_LEFT)
+    . '-' . str_pad($configuracion['punto_expedicion'], 3, '0', STR_PAD_LEFT)
+    . '-' . str_pad($siguienteNumero, 7, '0', STR_PAD_LEFT);
+?>
+
 <div class="container-fluid">
 
-    <!-- ==========================================
-         MENSAJE SUCCESS
-    =========================================== -->
     <?php if (isset($_SESSION['success'])): ?>
-
-        <div
-            id="mensajeSuccess"
-            class="alert alert-success alert-dismissible fade show"
-            role="alert">
-
+        <div id="mensajeSuccess" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
             <?= htmlspecialchars($_SESSION['success']); ?>
-
-            <button
-                type="button"
-                class="btn-close"
-                data-bs-dismiss="alert">
-            </button>
-
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
-
         <?php unset($_SESSION['success']); ?>
-
     <?php endif; ?>
 
-
-    <!-- ==========================================
-         MENSAJE ERROR
-    =========================================== -->
     <?php if (isset($_SESSION['error'])): ?>
-
-        <div
-            id="mensajeError"
-            class="alert alert-danger alert-dismissible fade show"
-            role="alert">
-
+        <div id="mensajeError" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
             <?= htmlspecialchars($_SESSION['error']); ?>
-
-            <button
-                type="button"
-                class="btn-close"
-                data-bs-dismiss="alert">
-            </button>
-
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
-
         <?php unset($_SESSION['error']); ?>
-
     <?php endif; ?>
-
 
     <!-- ==========================================
          ENCABEZADO
     =========================================== -->
-    <div class="row align-items-center mb-4">
-
-        <div class="col-md-8">
-
+    <div class="page-header">
+        <div>
             <h2 class="mb-0">
-
-                <i class="fas fa-file-invoice"></i>
-
-                Configuración de Facturación
-
+                <i class="fas fa-file-invoice-dollar me-2 text-primary"></i>Configuración de Facturación
             </h2>
-
-            <small class="text-muted">
-
-                Configure los datos que serán utilizados
-                para la emisión de facturas.
-
-            </small>
-
+            <p class="text-muted">
+                Datos utilizados para la emisión de sus comprobantes fiscales (facturas).
+            </p>
         </div>
-
+        <div class="d-flex flex-wrap gap-2">
+            <a href="index.php?page=dashboard" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Volver al Dashboard
+            </a>
+        </div>
     </div>
-
 
     <?php if (empty($configuracion)): ?>
 
         <div class="alert alert-warning">
-
-            <i class="fas fa-exclamation-triangle"></i>
-
+            <i class="fas fa-exclamation-triangle me-2"></i>
             No existe una configuración de facturación.
-
         </div>
 
     <?php else: ?>
 
+    <form method="POST" action="index.php?page=facturacion_config_actualizar">
 
-        <!-- ==========================================
-             FORMULARIO
-        =========================================== -->
-        <form
-            method="POST"
-            action="index.php?page=facturacion_config_actualizar">
+        <input type="hidden" name="config_id" value="<?= $configuracion['config_id']; ?>">
 
-            <input
-                type="hidden"
-                name="config_id"
-                value="<?= $configuracion['config_id']; ?>">
-
+        <div class="row g-4">
 
             <!-- ======================================
-                 DATOS DEL NEGOCIO
+                 COLUMNA IZQUIERDA / CENTRO
             ======================================= -->
-            <div class="card shadow-sm mb-4">
+            <div class="col-lg-8">
 
-                <div class="card-header">
+                <!-- ===================== DATOS DEL NEGOCIO ===================== -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
+                        <div class="rounded-3 p-2 bg-primary-subtle text-primary">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <h5 class="mb-0 fw-semibold">Datos del Negocio</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
 
-                    <h5 class="mb-0">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Nombre del negocio <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-shop"></i></span>
+                                    <input type="text" name="nombre_negocio" class="form-control" required
+                                        value="<?= htmlspecialchars($configuracion['nombre_negocio']); ?>">
+                                </div>
+                            </div>
 
-                        <i class="fas fa-store"></i>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Propietario / Razón social</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user-tie"></i></span>
+                                    <input type="text" name="propietario" class="form-control"
+                                        value="<?= htmlspecialchars($configuracion['propietario'] ?? ''); ?>">
+                                </div>
+                            </div>
 
-                        Datos del Negocio
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">Actividad comercial</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-briefcase"></i></span>
+                                    <input type="text" name="actividad" class="form-control"
+                                        value="<?= htmlspecialchars($configuracion['actividad'] ?? ''); ?>">
+                                </div>
+                            </div>
 
-                    </h5>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">RUC <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                                    <input type="text" name="ruc" class="form-control" required
+                                        value="<?= htmlspecialchars($configuracion['ruc']); ?>">
+                                </div>
+                            </div>
 
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Teléfono</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                    <input type="text" name="telefono" class="form-control"
+                                        value="<?= htmlspecialchars($configuracion['telefono'] ?? ''); ?>">
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Ciudad</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-city"></i></span>
+                                    <input type="text" name="ciudad" class="form-control"
+                                        value="<?= htmlspecialchars($configuracion['ciudad'] ?? ''); ?>">
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">Dirección</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-location-dot"></i></span>
+                                    <input type="text" name="direccion" class="form-control"
+                                        value="<?= htmlspecialchars($configuracion['direccion'] ?? ''); ?>">
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
                 </div>
 
-
-                <div class="card-body">
-
-                    <div class="row">
-
-
-                        <!-- NOMBRE NEGOCIO -->
-                        <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-
-                                Nombre del negocio
-
-                            </label>
-
-                            <input
-                                type="text"
-                                name="nombre_negocio"
-                                class="form-control"
-                                required
-                                value="<?= htmlspecialchars(
-                                    $configuracion['nombre_negocio']
-                                ); ?>">
-
+                <!-- ===================== TIMBRADO ===================== -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
+                        <div class="rounded-3 p-2 bg-secondary-subtle text-secondary">
+                            <i class="fas fa-stamp"></i>
                         </div>
-
-
-                        <!-- PROPIETARIO -->
-                        <div class="col-md-6 mb-3">
-
-                            <label class="form-label">
-
-                                Propietario / Razón social
-
-                            </label>
-
-                            <input
-                                type="text"
-                                name="propietario"
-                                class="form-control"
-                                value="<?= htmlspecialchars(
-                                    $configuracion['propietario']
-                                    ?? ''
-                                ); ?>">
-
-                        </div>
-
-
-                        <!-- ACTIVIDAD -->
-                        <div class="col-md-12 mb-3">
-
-                            <label class="form-label">
-
-                                Actividad comercial
-
-                            </label>
-
-                            <input
-                                type="text"
-                                name="actividad"
-                                class="form-control"
-                                value="<?= htmlspecialchars(
-                                    $configuracion['actividad']
-                                    ?? ''
-                                ); ?>">
-
-                        </div>
-
-
-                        <!-- RUC -->
-                        <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-
-                                RUC
-
-                            </label>
-
-                            <input
-                                type="text"
-                                name="ruc"
-                                class="form-control"
-                                required
-                                value="<?= htmlspecialchars(
-                                    $configuracion['ruc']
-                                ); ?>">
-
-                        </div>
-
-
-                        <!-- TELEFONO -->
-                        <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-
-                                Teléfono
-
-                            </label>
-
-                            <input
-                                type="text"
-                                name="telefono"
-                                class="form-control"
-                                value="<?= htmlspecialchars(
-                                    $configuracion['telefono']
-                                    ?? ''
-                                ); ?>">
-
-                        </div>
-
-
-                        <!-- CIUDAD -->
-                        <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-
-                                Ciudad
-
-                            </label>
-
-                            <input
-                                type="text"
-                                name="ciudad"
-                                class="form-control"
-                                value="<?= htmlspecialchars(
-                                    $configuracion['ciudad']
-                                    ?? ''
-                                ); ?>">
-
-                        </div>
-
-
-                        <!-- DIRECCION -->
-                        <div class="col-md-12 mb-3">
-
-                            <label class="form-label">
-
-                                Dirección
-
-                            </label>
-
-                            <input
-                                type="text"
-                                name="direccion"
-                                class="form-control"
-                                value="<?= htmlspecialchars(
-                                    $configuracion['direccion']
-                                    ?? ''
-                                ); ?>">
-
-                        </div>
-
+                        <h5 class="mb-0 fw-semibold">Timbrado</h5>
+                        <span class="badge rounded-pill text-bg-<?= $estadoTimbrado['color']; ?> ms-auto">
+                            <i class="fas <?= $estadoTimbrado['icono']; ?> me-1"></i><?= $estadoTimbrado['texto']; ?>
+                        </span>
                     </div>
+                    <div class="card-body">
+                        <div class="row g-3">
 
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Número de timbrado <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-hashtag"></i></span>
+                                    <input type="text" name="timbrado" class="form-control" required
+                                        value="<?= htmlspecialchars($configuracion['timbrado']); ?>">
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Fecha inicio de vigencia <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-calendar-day"></i></span>
+                                    <input type="date" name="fecha_inicio_vigencia" class="form-control" required
+                                        value="<?= htmlspecialchars($configuracion['fecha_inicio_vigencia']); ?>">
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Fecha fin de vigencia <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-calendar-times"></i></span>
+                                    <input type="date" name="fecha_fin_vigencia" class="form-control" required
+                                        value="<?= htmlspecialchars($configuracion['fecha_fin_vigencia']); ?>">
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===================== NUMERACIÓN ===================== -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
+                        <div class="rounded-3 p-2 bg-info-subtle text-info">
+                            <i class="fas fa-sort-numeric-up-alt"></i>
+                        </div>
+                        <h5 class="mb-0 fw-semibold">Numeración de Factura</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Establecimiento <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-building"></i></span>
+                                    <input type="text" name="establecimiento" class="form-control" maxlength="3" required
+                                        value="<?= htmlspecialchars($configuracion['establecimiento']); ?>">
+                                </div>
+                                <div class="form-text">Ejemplo: 001</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Punto de expedición <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-flag-checkered"></i></span>
+                                    <input type="text" name="punto_expedicion" class="form-control" maxlength="3" required
+                                        value="<?= htmlspecialchars($configuracion['punto_expedicion']); ?>">
+                                </div>
+                                <div class="form-text">Ejemplo: 002</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Último número utilizado <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-list-ol"></i></span>
+                                    <input type="number" name="ultimo_numero_factura" class="form-control" min="0" required
+                                        value="<?= htmlspecialchars($configuracion['ultimo_numero_factura']); ?>">
+                                </div>
+                                <div class="form-text">El sistema generará el siguiente número automáticamente.</div>
+                            </div>
+
+                        </div>
+                    </div>
                 </div>
 
             </div>
 
-
             <!-- ======================================
-                 TIMBRADO
+                 COLUMNA LATERAL (RESUMEN / PREVIEW)
             ======================================= -->
-            <div class="card shadow-sm mb-4">
+            <div class="col-lg-4">
 
-                <div class="card-header">
+                <div class="card shadow-sm border-0 mb-4 sticky-lg-top">
+                    <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
+                        <div class="rounded-3 p-2 bg-success-subtle text-success">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <h5 class="mb-0 fw-semibold">Vista previa</h5>
+                    </div>
+                    <div class="card-body">
 
-                    <h5 class="mb-0">
-
-                        <i class="fas fa-file-contract"></i>
-
-                        Datos del Timbrado
-
-                    </h5>
-
-                </div>
-
-
-                <div class="card-body">
-
-                    <div class="row">
-
-
-                        <!-- TIMBRADO -->
-                        <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-
-                                Número de timbrado
-
-                            </label>
-
-                            <input
-                                type="text"
-                                name="timbrado"
-                                class="form-control"
-                                required
-                                value="<?= htmlspecialchars(
-                                    $configuracion['timbrado']
-                                ); ?>">
-
+                        <label class="form-label fw-semibold small text-muted">Próximo número de factura</label>
+                        <div class="text-center py-3 px-2 rounded-3 bg-light border mb-3">
+                            <span class="text-muted small d-block mb-1">Factura N°</span>
+                            <span class="font-monospace fs-5 fw-bold text-primary" style="letter-spacing:1px;">
+                                <?= $numeroFacturaPreview; ?>
+                            </span>
                         </div>
 
-
-                        <!-- FECHA INICIO -->
-                        <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-
-                                Fecha inicio de vigencia
-
-                            </label>
-
-                            <input
-                                type="date"
-                                name="fecha_inicio_vigencia"
-                                class="form-control"
-                                required
-                                value="<?= htmlspecialchars(
-                                    $configuracion[
-                                        'fecha_inicio_vigencia'
-                                    ]
-                                ); ?>">
-
-                        </div>
-
-
-                        <!-- FECHA FIN -->
-                        <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-
-                                Fecha fin de vigencia
-
-                            </label>
-
-                            <input
-                                type="date"
-                                name="fecha_fin_vigencia"
-                                class="form-control"
-                                required
-                                value="<?= htmlspecialchars(
-                                    $configuracion[
-                                        'fecha_fin_vigencia'
-                                    ]
-                                ); ?>">
-
+                        <div class="vstack gap-2 small">
+                            <div class="d-flex justify-content-between border-bottom pb-2">
+                                <span class="text-muted">Nombre:</span>
+                                <span class="fw-semibold text-end"><?= htmlspecialchars($configuracion['nombre_negocio']); ?></span>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2">
+                                <span class="text-muted">RUC:</span>
+                                <span class="fw-semibold"><?= htmlspecialchars($configuracion['ruc']); ?></span>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2">
+                                <span class="text-muted">Timbrado:</span>
+                                <span class="fw-semibold"><?= htmlspecialchars($configuracion['timbrado']); ?></span>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2">
+                                <span class="text-muted">Vigencia:</span>
+                                <span class="fw-semibold"><?= $ini; ?> &rarr; <?= $fin; ?></span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Estado:</span>
+                                <span class="badge rounded-pill text-bg-<?= $estadoTimbrado['color']; ?>">
+                                    <i class="fas <?= $estadoTimbrado['icono']; ?> me-1"></i><?= $estadoTimbrado['texto']; ?>
+                                </span>
+                            </div>
                         </div>
 
                     </div>
-
                 </div>
 
             </div>
 
-
-            <!-- ======================================
-                 NUMERACIÓN
-            ======================================= -->
-            <div class="card shadow-sm mb-4">
-
-                <div class="card-header">
-
-                    <h5 class="mb-0">
-
-                        <i class="fas fa-hashtag"></i>
-
-                        Numeración de Factura
-
-                    </h5>
-
-                </div>
-
-
-                <div class="card-body">
-
-                    <div class="row">
-
-
-                        <!-- ESTABLECIMIENTO -->
-                        <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-
-                                Establecimiento
-
-                            </label>
-
-                            <input
-                                type="text"
-                                name="establecimiento"
-                                class="form-control"
-                                maxlength="3"
-                                required
-                                value="<?= htmlspecialchars(
-                                    $configuracion[
-                                        'establecimiento'
-                                    ]
-                                ); ?>">
-
-                            <small class="text-muted">
-
-                                Ejemplo: 001
-
-                            </small>
-
-                        </div>
-
-
-                        <!-- PUNTO EXPEDICION -->
-                        <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-
-                                Punto de expedición
-
-                            </label>
-
-                            <input
-                                type="text"
-                                name="punto_expedicion"
-                                class="form-control"
-                                maxlength="3"
-                                required
-                                value="<?= htmlspecialchars(
-                                    $configuracion[
-                                        'punto_expedicion'
-                                    ]
-                                ); ?>">
-
-                            <small class="text-muted">
-
-                                Ejemplo: 002
-
-                            </small>
-
-                        </div>
-
-
-                        <!-- ULTIMO NUMERO -->
-                        <div class="col-md-4 mb-3">
-
-                            <label class="form-label">
-
-                                Último número utilizado
-
-                            </label>
-
-                            <input
-                                type="number"
-                                name="ultimo_numero_factura"
-                                class="form-control"
-                                min="0"
-                                required
-                                value="<?= htmlspecialchars(
-                                    $configuracion[
-                                        'ultimo_numero_factura'
-                                    ]
-                                ); ?>">
-
-                            <small class="text-muted">
-
-                                El sistema generará automáticamente
-                                el siguiente número.
-
-                            </small>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- ==================================
-                         VISTA PREVIA
-                    =================================== -->
-                    <?php
-
-                    $siguienteNumero =
-                        (
-                            (int) $configuracion[
-                                'ultimo_numero_factura'
-                            ]
-                        ) + 1;
-
-                    $numeroFacturaPreview =
-                        str_pad(
-                            $configuracion[
-                                'establecimiento'
-                            ],
-                            3,
-                            '0',
-                            STR_PAD_LEFT
-                        )
-                        . '-'
-                        .
-                        str_pad(
-                            $configuracion[
-                                'punto_expedicion'
-                            ],
-                            3,
-                            '0',
-                            STR_PAD_LEFT
-                        )
-                        . '-'
-                        .
-                        str_pad(
-                            $siguienteNumero,
-                            7,
-                            '0',
-                            STR_PAD_LEFT
-                        );
-
-                    ?>
-
-
-                    <div class="alert alert-info mb-0">
-
-                        <i class="fas fa-info-circle"></i>
-
-                        Próximo número de factura:
-
-                        <strong>
-
-                            <?= $numeroFacturaPreview; ?>
-
-                        </strong>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- ======================================
-                 BOTÓN GUARDAR
-            ======================================= -->
-            <div class="d-flex justify-content-end mb-4">
-
-                <button
-                    type="submit"
-                    class="btn btn-primary">
-
-                    <i class="fas fa-save"></i>
-
-                    Guardar Configuración
-
-                </button>
-
-            </div>
-
-        </form>
+        </div>
+
+        <!-- ======================================
+             BOTÓN GUARDAR (fijo abajo)
+        ======================================= -->
+        <div class="d-flex justify-content-end mb-4">
+            <a href="index.php?page=dashboard" class="btn btn-light me-2">
+                <i class="fas fa-times me-1"></i> Cancelar
+            </a>
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="fas fa-save me-1"></i> Guardar Configuración
+            </button>
+        </div>
+
+    </form>
 
     <?php endif; ?>
 
@@ -578,43 +321,15 @@
 
 
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var exito = document.getElementById('mensajeSuccess');
+        if (exito) setTimeout(function() {
+            bootstrap.Alert.getOrCreateInstance(exito).close();
+        }, 3000);
 
-    /* ======================================================
-       ALERTAS AUTOMÁTICAS
-    ====================================================== */
-
-    document.addEventListener(
-        'DOMContentLoaded',
-        function() {
-
-            const alertas =
-                document.querySelectorAll(
-                    '#mensajeSuccess, #mensajeError'
-                );
-
-
-            alertas.forEach(
-                function(alerta) {
-
-                    setTimeout(
-                        function() {
-
-                            const bsAlert =
-                                bootstrap.Alert
-                                .getOrCreateInstance(
-                                    alerta
-                                );
-
-                            bsAlert.close();
-
-                        },
-                        3000
-                    );
-
-                }
-            );
-
-        }
-    );
-
+        var error = document.getElementById('mensajeError');
+        if (error) setTimeout(function() {
+            bootstrap.Alert.getOrCreateInstance(error).close();
+        }, 5000);
+    });
 </script>

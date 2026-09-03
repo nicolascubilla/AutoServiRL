@@ -769,4 +769,46 @@ public function obtenerDetalleFactura(
         PDO::FETCH_ASSOC
     );
 }
+
+/**
+ * Listar facturas emitidas.
+ *
+ * Devuelve la cabecera de cada factura
+ * junto con datos del cliente y numeración,
+ * ordenadas desde la más reciente.
+ */
+public function listar()
+{
+    $sql = "
+        SELECT
+            f.factura_id,
+            f.venta_id,
+            f.numero_factura,
+            f.establecimiento,
+            f.punto_expedicion,
+            f.timbrado,
+            f.cliente_nombre,
+            f.cliente_documento,
+            f.condicion_venta,
+            f.total,
+            f.total_exenta,
+            f.total_iva,
+            f.fecha_emision,
+            f.estado
+        FROM facturas f
+        ORDER BY f.fecha_emision DESC,
+                 f.factura_id DESC
+    ";
+
+    $stmt =
+        $this->pdo->prepare(
+            $sql
+        );
+
+    $stmt->execute();
+
+    return $stmt->fetchAll(
+        PDO::FETCH_ASSOC
+    );
+}
 }

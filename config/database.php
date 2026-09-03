@@ -6,7 +6,7 @@ $pass = "123";
 
 try {
    $pdo = new PDO(
-    "pgsql:host=localhost;port=5433;dbname=AutoserviRL",
+    "pgsql:host=localhost;port=5432;dbname=AutoserviRL",
     "postgres",
     "123"
 );
