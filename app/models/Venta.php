@@ -579,8 +579,9 @@ $stmtPago->execute([
      * salida (egreso) en caja para descontar el ingreso
      * de la venta y marca la venta como anulada.
      *
-     * No permite anular ventas que ya fueron facturadas
-     * (debe anularse la factura primero).
+     * Anula una venta. Reintegra el stock, revierte el
+     * movimiento de caja y, si la venta tenía factura,
+     * anula también esa factura (facturación interna).
      */
     public function anular($venta_id, $usuario_id, $motivo = null)
     {
@@ -609,20 +610,20 @@ $stmtPago->execute([
             }
 
             /*
-             * 2. NO ANULAR SI YA FUE FACTURADA
+             * 2. ANULAR TAMBIÉN LAS FACTURAS DE LA VENTA.
+             *    La facturación es interna (no se emite a SIFEN),
+             *    por lo que al anular la venta se anula su factura
+             *    en la misma operación. En la tabla facturas el
+             *    estado 'A' significa activa y 'N' significa anulada.
              */
             $sqlFact = "
-                SELECT COUNT(*) FROM facturas
-                WHERE venta_id = :venta_id
-                  AND estado = 'A'
+                UPDATE facturas
+                   SET estado = 'N'
+                 WHERE venta_id = :venta_id
+                   AND estado = 'A'
             ";
             $stmtF = $this->pdo->prepare($sqlFact);
             $stmtF->execute([':venta_id' => $venta_id]);
-            if ((int) $stmtF->fetchColumn() > 0) {
-                throw new Exception(
-                    'No se puede anular la venta porque ya fue facturada. Anule la factura primero.'
-                );
-            }
 
             /*
              * 3. OBTENER DETALLE

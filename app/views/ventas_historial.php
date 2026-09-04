@@ -22,6 +22,24 @@ $totalVentas = count($historialVentas);
         <?php unset($_SESSION['error']); ?>
     <?php endif; ?>
 
+    <!-- Cierre automático de los mensajes flash -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var msgSuccess = document.getElementById('mensajeSuccess');
+        var msgError = document.getElementById('mensajeError');
+        if (msgSuccess) {
+            setTimeout(function () {
+                bootstrap.Alert.getOrCreateInstance(msgSuccess).close();
+            }, 3000);
+        }
+        if (msgError) {
+            setTimeout(function () {
+                bootstrap.Alert.getOrCreateInstance(msgError).close();
+            }, 5000);
+        }
+    });
+    </script>
+
     <!-- ============ ENCABEZADO ============ -->
     <div class="page-header">
         <div>

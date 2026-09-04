@@ -473,8 +473,8 @@ foreach ($detalle as $item) {
                     <th>Descripción</th>
                     <th style="width:14%">Precio Unit.</th>
                     <th style="width:13%">Exentas</th>
-                    <th style="width:13%">I.V.A. 5%</th>
-                    <th style="width:13%">I.V.A. 10%</th>
+                    <th style="width:13%">Grav. 5%</th>
+                    <th style="width:13%">Grav. 10%</th>
                     <th style="width:15%">Subtotal</th>
                 </tr>
             </thead>

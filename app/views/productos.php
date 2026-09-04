@@ -347,10 +347,18 @@ MODAL PRODUCTO
         bootstrap.Modal.getOrCreateInstance(modalProducto).show();
     }
 
-    function cambiarEstado(producto) {
+    async function cambiarEstado(producto) {
         const estadoActual = producto.activo === "S" ? "Activo" : "Inactivo";
         const nuevoEstado = producto.activo === "S" ? "Inactivo" : "Activo";
-        if (!confirm(`¿Desea cambiar el estado de "${producto.descripcion}" de ${estadoActual} a ${nuevoEstado}?`)) {
+        const ok = await confirmar({
+            titulo: `Cambiar estado del producto`,
+            mensaje: `¿Desea cambiar el estado de "${producto.descripcion}" de ${estadoActual} a ${nuevoEstado}?`,
+            acepText: `Sí, pasar a ${nuevoEstado}`,
+            acepClase: "btn-primary",
+            icono: "fa-arrows-rotate",
+            iconoClase: "text-warning"
+        });
+        if (!ok) {
             return;
         }
         const f = document.createElement("form");

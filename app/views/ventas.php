@@ -622,15 +622,18 @@
     ===================================================== */
     btnCancelarVenta.addEventListener(
         'click',
-        function() {
+        async function() {
             if (carrito.length === 0) {
                 return;
             }
-            if (
-                !confirm(
-                    '¿Desea cancelar la venta actual?'
-                )
-            ) {
+            const ok = await confirmar({
+                titulo: 'Cancelar venta',
+                mensaje: '¿Desea descartar la venta actual? Se eliminarán todos los artículos del carrito.',
+                acepText: 'Sí, cancelar venta',
+                icono: 'fa-trash',
+                iconoClase: 'text-danger'
+            });
+            if (!ok) {
                 return;
             }
             carrito = [];
@@ -671,12 +674,6 @@
                     )
                 );
             modal.show();
-            setTimeout(function() {
-                document
-                    .getElementById('montoRecibido')
-                    .focus();
-
-            }, 300);
         }
     );
     const formaPago =
@@ -698,12 +695,12 @@
                 contenedorTransferencia.style.display =
                     'none';
                 setTimeout(function() {
+                    resaltarCampoMonto(true);
                     document
                         .getElementById(
                             'montoRecibido'
                         )
-                        .focus();
-
+                        .focus({ preventScroll: true });
                 }, 100);
             } else {
                 contenedorEfectivo.style.display =
@@ -717,6 +714,29 @@
         document.getElementById(
             'montoRecibido'
         );
+
+    /* Foco fiable en "Monto recibido" cuando el modal queda totalmente visible.
+       El setTimeout(300) anterior fallaba porque competía con la animación
+       de apertura del modal. shown.bs.modal se dispara al terminar de mostrar. */
+    document.getElementById('modalCobrar').addEventListener(
+        'shown.bs.modal',
+        function() {
+            if (formaPago.value === 'E') {
+                resaltarCampoMonto(true);
+                montoRecibido.focus({ preventScroll: true });
+                montoRecibido.select();
+            }
+        }
+    );
+
+    function resaltarCampoMonto(activar) {
+        if (activar) {
+            montoRecibido.classList.add('is-valid');
+        } else {
+            montoRecibido.classList.remove('is-valid');
+        }
+    }
+
     montoRecibido.addEventListener(
         'input',
         function() {

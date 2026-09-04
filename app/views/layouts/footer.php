@@ -129,5 +129,84 @@ window.addEventListener("resize", function(){
 })();
 </script>
 
+<!-- Modal de confirmación reutilizable -->
+<div class="modal fade" id="modalConfirmacion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-body text-center p-4">
+                <div class="mb-3">
+                    <i id="confirmIcono" class="fas fa-question-circle fa-3x text-primary"></i>
+                </div>
+                <h5 class="mb-1" id="confirmTitulo">Confirmar acción</h5>
+                <p class="text-muted mb-0" id="confirmMensaje"></p>
+            </div>
+            <div class="modal-footer justify-content-center border-0 pt-0 pb-4">
+                <button type="button" class="btn btn-light" id="confirmCancelar" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="confirmAceptar">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* =====================================================
+   Confirmación reutilizable (modal Bootstrap)
+   Uso:
+       const ok = await confirmar({
+           titulo: 'Cambiar estado',
+           mensaje: 'Texto descriptivo',
+           acepText: 'Sí, confirmar',
+           acepClase: 'btn-danger',
+           cancelText: 'Cancelar',
+           icono: 'fa-trash',          // clase del icono FontAwesome
+           iconoClase: 'text-danger'   // color del icono
+       });
+   Devuelve true si se confirma, false si se cancela.
+===================================================== */
+window.confirmar = function (opciones) {
+    return new Promise(function (resolve) {
+        var opts = Object.assign({
+            titulo: 'Confirmar acción',
+            mensaje: '¿Desea continuar?',
+            acepText: 'Confirmar',
+            acepClase: 'btn-danger',
+            cancelText: 'Cancelar',
+            icono: 'fa-question-circle',
+            iconoClase: 'text-primary'
+        }, opciones || {});
+
+        var modal = document.getElementById('modalConfirmacion');
+        var titulo = document.getElementById('confirmTitulo');
+        var mensaje = document.getElementById('confirmMensaje');
+        var icono = document.getElementById('confirmIcono');
+        var btnAceptar = document.getElementById('confirmAceptar');
+        var btnCancelar = document.getElementById('confirmCancelar');
+
+        titulo.textContent = opts.titulo;
+        mensaje.textContent = opts.mensaje;
+        icono.className = 'fas ' + opts.icono + ' fa-3x ' + opts.iconoClase;
+        btnAceptar.innerHTML = opts.acepText;
+        btnAceptar.className = 'btn ' + opts.acepClase;
+        btnCancelar.innerHTML = opts.cancelText;
+
+        var resuelto = false;
+        function resolver(valor) {
+            if (resuelto) return;
+            resuelto = true;
+            resolve(valor);
+        }
+
+        btnAceptar.onclick = function () { resolver(true); };
+        btnCancelar.onclick = function () { resolver(false); };
+        modal.addEventListener('hidden.bs.modal', function handler() {
+            modal.removeEventListener('hidden.bs.modal', handler);
+            resolver(false);
+        });
+
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+    });
+};
+</script>
+
 </body>
 </html>
